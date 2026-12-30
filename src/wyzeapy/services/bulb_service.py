@@ -58,6 +58,8 @@ class Bulb(Device):
         """Variable that stores the light strip effect of the bulb"""
         self.music_mode: bool = False
         """Variable that stores the music mode state of the bulb"""
+        self.local_control_override: bool = True
+        """Variable that stores the local control override state of the bulb"""
         super().__init__(dictionary)
 
         self.ip = self.device_params["ip"]
@@ -207,7 +209,11 @@ class BulbService(BaseService):
 
         elif bulb.type in [DeviceTypes.MESH_LIGHT, DeviceTypes.LIGHTSTRIP]:
             # Local Control
-            if local_control and not bulb.cloud_fallback:
+            if (
+                local_control
+                and bulb.local_control_override
+                and not bulb.cloud_fallback
+            ):
                 await self._local_bulb_command(bulb, plist)
 
             # Cloud Control
@@ -230,7 +236,11 @@ class BulbService(BaseService):
             # current bulb firmware; the single-device endpoint no-ops it.
             await self._set_device_list_property_list(bulb, plist)
         elif bulb.type in [DeviceTypes.MESH_LIGHT, DeviceTypes.LIGHTSTRIP]:
-            if local_control and not bulb.cloud_fallback:
+            if (
+                local_control
+                and bulb.local_control_override
+                and not bulb.cloud_fallback
+            ):
                 await self._local_bulb_command(bulb, plist)
             else:
                 await self._run_action_list(bulb, plist)
