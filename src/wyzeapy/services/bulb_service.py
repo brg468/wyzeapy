@@ -256,7 +256,11 @@ class BulbService(BaseService):
     async def set_color(self, bulb: Bulb, color: str, local_control):
         plist = [create_pid_pair(PropertyIDs.COLOR, str(color))]
         if bulb.type in [DeviceTypes.MESH_LIGHT]:
-            if local_control and not bulb.cloud_fallback:
+            if (
+                local_control
+                and bulb.local_control_override
+                and not bulb.cloud_fallback
+            ):
                 await self._local_bulb_command(bulb, plist)
             else:
                 await self._run_action_list(bulb, plist)
